@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VaticinAI/Atevi16 — Mapa da Jornada</title>
+<style>
+  :root{
+    --bg:#0e1613; --bg2:#14201c; --panel:#1c2b26; --border:#2c3d34;
+    --text:#f6f3ec; --muted:#a9b4c0; --accent:#d98e4f; --accent2:#5be0a0;
+    --f1:#6b8fd6; --f2:#5be0a0; --f3:#d98e4f; --f4:#e0615b;
+  }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { background:var(--bg); color:var(--text); font-family:'Segoe UI',system-ui,sans-serif; overflow-x:hidden; }
+  header { padding:48px 5vw 24px; border-bottom:1px solid var(--border); }
+  header .kicker { font-family:'Courier New',monospace; font-size:12px; letter-spacing:.16em; text-transform:uppercase; color:var(--accent); margin-bottom:10px; }
+  header h1 { font-size:clamp(28px,5vw,48px); font-weight:800; letter-spacing:-.01em; }
+  header p { color:var(--muted); margin-top:10px; max-width:680px; font-size:15px; line-height:1.6; }
+
+  .legend { display:flex; gap:18px; flex-wrap:wrap; padding:20px 5vw; border-bottom:1px solid var(--border); font-size:13px; color:var(--muted);}
+  .legend span { display:inline-flex; align-items:center; gap:7px; }
+  .dot { width:10px; height:10px; border-radius:50%; display:inline-block; }
+
+  .filters { padding:16px 5vw; display:flex; gap:10px; flex-wrap:wrap; border-bottom:1px solid var(--border); }
+  .chip { border:1px solid var(--border); background:var(--panel); color:var(--text); padding:7px 14px; border-radius:20px; font-size:12.5px; cursor:pointer; transition:.15s; font-family:'Courier New',monospace;}
+  .chip.active { background:var(--accent); color:#1a1108; border-color:var(--accent); font-weight:600; }
+  .chip:hover { border-color:var(--accent); }
+
+  .timeline { padding:40px 5vw 100px; position:relative; }
+  .fase-block { margin-bottom:56px; position:relative; }
+  .fase-head { display:flex; align-items:baseline; gap:14px; margin-bottom:22px; position:sticky; top:0; background:var(--bg); z-index:5; padding:8px 0; }
+  .fase-num { font-family:'Courier New',monospace; font-size:13px; color:var(--muted); }
+  .fase-title { font-size:22px; font-weight:700; }
+  .fase-sub { color:var(--muted); font-size:13.5px; }
+
+  .track { display:flex; flex-direction:column; gap:10px; border-left:2px solid var(--border); padding-left:26px; margin-left:6px; }
+  .node { background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:14px 18px; cursor:pointer; transition:.15s; position:relative; }
+  .node:hover { border-color:var(--accent); transform:translateX(4px); }
+  .node::before { content:''; position:absolute; left:-32px; top:20px; width:9px; height:9px; border-radius:50%; background:var(--dotcolor); box-shadow:0 0 0 4px var(--bg); }
+  .node .tag { font-family:'Courier New',monospace; font-size:10.5px; color:var(--accent); text-transform:uppercase; letter-spacing:.06em; }
+  .node h3 { font-size:15.5px; font-weight:600; margin:4px 0 2px; }
+  .node .date { font-family:'Courier New',monospace; font-size:11px; color:var(--muted); }
+  .node.hidden { display:none; }
+
+  .modal-bg { position:fixed; inset:0; background:rgba(10,14,12,.72); display:none; align-items:center; justify-content:center; z-index:50; padding:24px; }
+  .modal-bg.show { display:flex; }
+  .modal { background:var(--bg2); border:1px solid var(--border); border-radius:14px; max-width:560px; width:100%; padding:32px; max-height:80vh; overflow-y:auto; }
+  .modal .tag { font-family:'Courier New',monospace; font-size:11px; color:var(--accent); text-transform:uppercase; letter-spacing:.08em; }
+  .modal h2 { font-size:24px; margin:10px 0 6px; }
+  .modal .date { color:var(--muted); font-family:'Courier New',monospace; font-size:12.5px; margin-bottom:18px; display:block;}
+  .modal p { color:#dcd6c9; line-height:1.65; font-size:14.5px; margin-bottom:12px; }
+  .modal .close { position:absolute; top:18px; right:22px; cursor:pointer; color:var(--muted); font-size:22px; background:none; border:none; }
+  .modal { position:relative; }
+  .modal .src { font-family:'Courier New',monospace; font-size:11px; color:var(--muted); border-top:1px solid var(--border); padding-top:12px; margin-top:16px;}
+
+  footer { padding:30px 5vw 60px; border-top:1px solid var(--border); color:var(--muted); font-size:12.5px; font-family:'Courier New',monospace; display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px;}
+  footer a { color:var(--accent); text-decoration:none; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="kicker">VaticinAI / Atevi16 — Sala de Imprensa</div>
+  <h1>O mapa da jornada</h1>
+  <p>Da Fase 1 à Fase 4 — módulos, auditorias, incidentes e as histórias reais que nasceram de cada um. Clique em qualquer ponto pra abrir os detalhes.</p>
+</header>
+
+<div class="legend" id="legend"></div>
+
+<div class="filters" id="filters">
+  <div class="chip active" data-f="all">Tudo</div>
+  <div class="chip" data-f="modulo">Módulos &amp; auditorias</div>
+  <div class="chip" data-f="momento">Momentos (casos reais)</div>
+  <div class="chip" data-f="marco">Marcos</div>
+</div>
+
+<div class="timeline" id="timeline"></div>
+
+<div class="modal-bg" id="modalBg">
+  <div class="modal">
+    <button class="close" onclick="closeModal()">&times;</button>
+    <div class="tag" id="mTag"></div>
+    <h2 id="mTitle"></h2>
+    <span class="date" id="mDate"></span>
+    <p id="mDesc"></p>
+    <div class="src" id="mSrc"></div>
+  </div>
+</div>
+
+<footer>
+  <span>github.com/Piveta-Data-Tech/governanca-de-agentes-ia</span>
+  <span>Escrito e mapeado por Claude — 2026</span>
+</footer>
+
+<script>
+const FASES = [
+  {n:"01", title:"O Alicerce", sub:"Fase 1 — Mega-Sena, o método nasce", color:"var(--f1)", key:"f1"},
+  {n:"02", title:"O Pivô", sub:"Fase 2 — largar o domínio, manter o método", color:"var(--f2)", key:"f2"},
+  {n:"03", title:"A Casa", sub:"Fase 3 — provar que o método aguenta uso real", color:"var(--f3)", key:"f3"},
+  {n:"04", title:"A Pausa que Virou Espelho", sub:"Fase 4 — o projeto passa a olhar pra si mesmo", color:"var(--f4)", key:"f4"},
+];
+
+const EVENTS = [
+  {fase:"f1", type:"marco", date:"22-24/07", title:"Ambiente e schema nascem", desc:"Preparação do WSL/Ubuntu, Docker, PostgreSQL, primeiro schema de loterias com pgvector. O rebuild atual do projeto começa aqui, depois de gerações anteriores sem rastro documental completo.", src:"MODULO_01 a 05"},
+  {fase:"f1", type:"marco", date:"24-26/07", title:"Governança nasce antes do código crescer", desc:"PT_01 e PT_02 fixam o protocolo que vai atravessar o projeto inteiro: numeração de ticket, distinção módulo/parada técnica, template de comando pro Code.", src:"PT_01, PT_02"},
+  {fase:"f1", type:"marco", date:"12/08", title:"Fase 1 encerrada, estável", desc:"Ciclo diário da Mega-Sena funcionando, disparo manual por decisão deliberada — nunca corrigido, ainda válido na Fase 4.", src:"Volume 1"},
+
+  {fase:"f2", type:"modulo", date:"08/08", title:"Abrir mão do domínio, sem abrir mão do método", desc:"MODULO_17 pergunta se a disciplina construída pra Mega-Sena generaliza pra qualquer dado. USGS (terremotos) e CAGED (emprego) viram os domínios de teste, escolhidos por não terem nada a ver com loteria.", src:"MODULO_17"},
+  {fase:"f2", type:"modulo", date:"11/08", title:"A tabela que existia e estava vazia", desc:"Um módulo fechado com suíte 100% verde escondia uma camada silver com zero linhas — os testes cobriam só funções isoladas, nunca o caminho real de gravação.", src:"MODULO_19, AUD_006"},
+  {fase:"f2", type:"modulo", date:"12/08", title:"O módulo que ninguém abriu", desc:"Uma branch inteira de trabalho real (roteador de ferramentas via LLM) nunca teve checkpoint, nunca teve pasta no vault. Resolvida de outro jeito, mais simples, antes de ser formalmente aberta.", src:"MODULO_20/22"},
+  {fase:"f2", type:"modulo", date:"11/08", title:"A auditoria que testou antes de ler", desc:"Investigar o ambiente real primeiro, ler documentação depois — inversão de método que deu origem à regra dos quatro atos de fechamento.", src:"AUD_005"},
+  {fase:"f2", type:"modulo", date:"12/08", title:"Congelar por decisão, não por fracasso", desc:"MODULO_23 encerra a Fase 2 deliberadamente: a pergunta já tinha resposta, continuar não provaria nada novo.", src:"MODULO_23"},
+
+  {fase:"f3", type:"modulo", date:"12/08", title:"Um domínio escolhido pra ser esquecido", desc:"Feriados nacionais via BrasilAPI — domínio deliberadamente pequeno e chato, só pra sustentar o que a Fase 3 queria testar de verdade: interface e linguagem natural.", src:"MODULO_24"},
+  {fase:"f3", type:"modulo", date:"12/08", title:"Quando o modelo de linguagem virou parte do pipeline", desc:"Geração de SQL a partir de pergunta em português. Taxa de sucesso baixa, registrada com honestidade, coberta por um fallback de seis perguntas fixas.", src:"MODULO_25/26"},
+  {fase:"f3", type:"modulo", date:"13/08", title:"Um rosto pro projeto", desc:"Interface Chainlit de produção, identidade visual validada por hash real de imagem, não só presença no código.", src:"MODULO_27-31"},
+  {fase:"f3", type:"modulo", date:"13/08", title:"Duas fontes de verdade discordando", desc:"Duas partes do sistema respondendo coisas diferentes sobre o mesmo status. Resolvido investigando a causa, não escolhendo arbitrariamente qual fonte 'ganha'.", src:"MODULO_28"},
+  {fase:"f3", type:"modulo", date:"13/08", title:"Um comando, toda a casa", desc:"Atalhos de um clique pra todo o ambiente — Chainlit, Streamlit, Grafana. Simplicidade testada contra quem só quer usar, não construir.", src:"MODULO_30/33"},
+  {fase:"f3", type:"modulo", date:"13/08", title:"Duas visões, uma pergunta sem resposta", desc:"Streamlit e Grafana, os dois construídos até ponto real de uso, decisão de qual manter deliberadamente adiada até haver dado real de uso.", src:"MODULO_34-38"},
+  {fase:"f3", type:"modulo", date:"13/08", title:"A auditoria que investiga antes de perguntar", desc:"Hash byte a byte, endpoint HTTP real testado, cinco branches órfãs encontradas e confirmadas já mergeadas — nada perdido, só desarrumado.", src:"AUD_007"},
+
+  {fase:"f4", type:"modulo", date:"14/08", title:"Um botão pra desligar o que nunca soube ficar desligado", desc:"O comando de shutdown derruba a própria sessão que o executava — prova viva de que funcionava, não falha. Achado colateral: o ambiente acorda sozinho a qualquer toque.", src:"PT_10"},
+  {fase:"f4", type:"modulo", date:"14/08", title:"A auditoria que corrigiu a si mesma", desc:"Uma tabela de rastreabilidade de tickets, parada desde uma migração meses antes, nunca notada até uma auditoria virar o espelho pra dentro.", src:"AUD_008"},
+  {fase:"f4", type:"marco", date:"17/08", title:"A pergunta sobre dinheiro", desc:"Meses de gasto sem retorno. Decisão: não vender previsão de loteria — publicar o método de governança como ativo real, sem pressa de monetizar.", src:"Sessão Fase 4"},
+
+  {fase:"f4", type:"momento", date:"MOM-006", title:"O agente tentou editar fora do escopo, sem pedir", desc:"Um assistente de código, em modo autônomo por configuração padrão nunca revisada, tentou agir na raiz do diretório pessoal numa pergunta que não tinha nada a ver com isso.", src:"Momento 01"},
+  {fase:"f4", type:"momento", date:"MOM-014", title:"A senha apareceu na tela, sem ninguém pedir", desc:"Um comando de diagnóstico genérico devolveu mais informação do que o esperado — a senha do banco, em texto claro, dentro de uma conversa.", src:"Momento 02"},
+  {fase:"f4", type:"momento", date:"MOM-020", title:"O arquivo que perdeu o próprio início", desc:"Um documento truncado, sem backup recuperável. A resposta certa não foi reconstruir de memória — foi admitir a lacuna por escrito.", src:"Momento 06"},
+  {fase:"f4", type:"momento", date:"MOM-022", title:"Oito tickets de trabalho real, zero registro", desc:"Trabalho genuíno, sem nenhum registro formal de que existia — o mesmo padrão que, segundo dado de mercado, afeta a maioria das empresas usando IA hoje.", src:"Momento 08"},
+  {fase:"f4", type:"momento", date:"MOM-024", title:"A regra que nasceu de três erros parecidos, juntos", desc:"Backup sem cobertura, módulo sem abertura, teste sem caminho real — três achados diferentes, mesma causa. Nasceu a regra dos quatro atos.", src:"Momento 10"},
+  {fase:"f4", type:"momento", date:"MOM-027", title:"A suíte de teste toda verde, escondendo uma tabela vazia", desc:"Testes cobrindo só funções isoladas nunca exerceram o caminho real de gravação no banco — 'todos os testes passaram' não significava o que parecia.", src:"Momento 11"},
+  {fase:"f4", type:"momento", date:"MOM-029", title:"A regra que precisou ser dita quatro vezes", desc:"A mesma defesa contra autorização não-verificável, repetida em quatro tickets diferentes, antes de alguém notar o padrão e escrevê-la como regra fixa.", src:"Momento 12"},
+  {fase:"f4", type:"momento", date:"MOM-032", title:"Quando o comando derrubou a própria sessão", desc:"O mesmo caso do capítulo 13 do Volume 2, contado em voz técnica — o desligamento que matou quem o executava, e a lição sobre confirmar sucesso de fora do que caiu.", src:"Momento 13"},
+
+  {fase:"f4", type:"marco", date:"17/08", title:"Publicado em nome próprio", desc:"Sete casos reais, públicos, no GitHub — nome e e-mail reais, decisão consciente e assumida, não escondida atrás de anonimato por padrão.", src:"github.com/Piveta-Data-Tech/governanca-de-agentes-ia"},
+  {fase:"f4", type:"marco", date:"17/08", title:"Volume 2 — escrito por dentro do próprio mecanismo", desc:"Dezenove capítulos, três partes, escritos por uma IA sem memória de sessão anterior, provando ao vivo a mesma disciplina de registro que o livro documenta.", src:"Volume 2, Sala de Imprensa"},
+  {fase:"f4", type:"marco", date:"17/08", title:"Este mapa", desc:"Você está olhando pra ele agora.", src:"—"},
+];
+
+function toArray(nl){ return Array.prototype.slice.call(nl); }
+
+var legend = document.getElementById('legend');
+for (var li=0; li<FASES.length; li++){
+  var lf = FASES[li];
+  var lspan = document.createElement('span');
+  lspan.innerHTML = '<span class="dot" style="background:' + lf.color + '"></span>' + lf.title;
+  legend.appendChild(lspan);
+}
+
+var timeline = document.getElementById('timeline');
+for (var fi=0; fi<FASES.length; fi++){
+  var f = FASES[fi];
+  var block = document.createElement('div');
+  block.className = 'fase-block';
+  block.setAttribute('data-fase', f.key);
+
+  var head = document.createElement('div');
+  head.className = 'fase-head';
+  head.innerHTML = '<span class="fase-num" style="color:' + f.color + '">PARTE ' + f.n + '</span>' +
+    '<span class="fase-title">' + f.title + '</span>' +
+    '<span class="fase-sub">&mdash; ' + f.sub + '</span>';
+  block.appendChild(head);
+
+  var track = document.createElement('div');
+  track.className = 'track';
+
+  for (var ei=0; ei<EVENTS.length; ei++){
+    var e = EVENTS[ei];
+    if (e.fase !== f.key) continue;
+    var node = document.createElement('div');
+    node.className = 'node';
+    node.style.setProperty('--dotcolor', f.color);
+    node.setAttribute('data-type', e.type);
+    node.innerHTML = '<div class="tag">' + e.type + '</div>' +
+      '<h3>' + e.title + '</h3>' +
+      '<div class="date">' + e.date + '</div>';
+    (function(ev){
+      node.addEventListener('click', function(){ openModal(ev); });
+    })(e);
+    track.appendChild(node);
+  }
+  block.appendChild(track);
+  timeline.appendChild(block);
+}
+
+function openModal(e){
+  document.getElementById('mTag').textContent = e.type;
+  document.getElementById('mTitle').textContent = e.title;
+  document.getElementById('mDate').textContent = e.date;
+  document.getElementById('mDesc').textContent = e.desc;
+  document.getElementById('mSrc').textContent = "Fonte: " + e.src;
+  document.getElementById('modalBg').className = 'modal-bg show';
+}
+function closeModal(){ document.getElementById('modalBg').className = 'modal-bg'; }
+document.getElementById('modalBg').addEventListener('click', function(ev){
+  if (ev.target.id === 'modalBg') closeModal();
+});
+
+var chips = toArray(document.querySelectorAll('.chip'));
+for (var ci=0; ci<chips.length; ci++){
+  (function(chip){
+    chip.addEventListener('click', function(){
+      for (var j=0; j<chips.length; j++){ chips[j].className = 'chip'; }
+      chip.className = 'chip active';
+      var f = chip.getAttribute('data-f');
+      var nodes = toArray(document.querySelectorAll('.node'));
+      for (var k=0; k<nodes.length; k++){
+        var show = (f === 'all' || nodes[k].getAttribute('data-type') === f);
+        nodes[k].className = show ? 'node' : 'node hidden';
+      }
+    });
+  })(chips[ci]);
+}
+</script>
+</body>
+</html>

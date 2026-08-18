@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reinaldo Piveta — Arquiteto de Dados & Governança de Agentes de IA</title>
+<meta name="description" content="Arquiteto de Dados especializado em Inteligência Preditiva, Machine Learning e disciplina de governança para agentes de IA de execução real.">
+<style>
+  :root{
+    --bg:#0a0e1a; --bg2:#0f1424; --panel:#141a2e; --border:#252d47;
+    --text:#f1f0eb; --muted:#8b93ad; --gold:#d4af37; --purple:#7c6fd6; --purple-glow:#8f7ff0;
+  }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html { scroll-behavior: smooth; }
+  body { background:var(--bg); color:var(--text); font-family:'Segoe UI',system-ui,-apple-system,sans-serif; line-height:1.6; }
+  .wrap { max-width:960px; margin:0 auto; padding:0 32px; }
+
+  /* HERO */
+  header.hero {
+    padding:90px 0 70px;
+    background: radial-gradient(circle at 80% 0%, rgba(124,111,214,0.18) 0%, transparent 50%),
+                radial-gradient(circle at 10% 100%, rgba(212,175,55,0.08) 0%, transparent 50%);
+    border-bottom:1px solid var(--border);
+  }
+  .badge {
+    display:inline-flex; align-items:center; gap:8px;
+    font-family:'Courier New',monospace; font-size:12px; letter-spacing:.1em; text-transform:uppercase;
+    color:var(--gold); border:1px solid rgba(212,175,55,0.35); padding:6px 14px; border-radius:20px;
+    margin-bottom:24px;
+  }
+  .badge .dot { width:6px; height:6px; border-radius:50%; background:var(--purple-glow); box-shadow:0 0 8px var(--purple-glow); }
+  h1 { font-size:clamp(32px,5.5vw,52px); font-weight:800; letter-spacing:-.01em; line-height:1.12; margin-bottom:18px; }
+  h1 span { color: var(--gold); }
+  .lede { font-size:19px; color:var(--muted); max-width:620px; margin-bottom:32px; }
+  .cta-row { display:flex; gap:14px; flex-wrap:wrap; }
+  .btn { display:inline-flex; align-items:center; gap:8px; padding:12px 22px; border-radius:8px; font-size:14.5px; font-weight:600; text-decoration:none; transition:.15s; }
+  .btn-primary { background:var(--gold); color:#1a1508; }
+  .btn-primary:hover { background:#e5c458; }
+  .btn-outline { border:1px solid var(--border); color:var(--text); }
+  .btn-outline:hover { border-color:var(--purple-glow); }
+
+  /* SECTIONS */
+  section { padding:64px 0; border-bottom:1px solid var(--border); }
+  .kicker { font-family:'Courier New',monospace; font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:var(--purple-glow); margin-bottom:14px; }
+  h2 { font-size:28px; font-weight:700; margin-bottom:16px; }
+  .lead-text { color:var(--muted); font-size:16px; max-width:680px; margin-bottom:36px; }
+
+  /* PROJECT CARD */
+  .project {
+    background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:32px;
+    margin-bottom:22px; position:relative; overflow:hidden;
+  }
+  .project::before { content:''; position:absolute; top:0; left:0; width:3px; height:100%; background:linear-gradient(180deg, var(--gold), var(--purple-glow)); }
+  .project h3 { font-size:20px; margin-bottom:10px; }
+  .project p { color:var(--muted); font-size:14.5px; margin-bottom:16px; }
+  .tag-row { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:18px; }
+  .tag { font-family:'Courier New',monospace; font-size:11px; background:rgba(124,111,214,0.12); color:var(--purple-glow); padding:4px 10px; border-radius:5px; border:1px solid rgba(124,111,214,0.25); }
+  .project a.link { color:var(--gold); text-decoration:none; font-size:14px; font-weight:600; }
+  .project a.link:hover { text-decoration:underline; }
+
+  .case-list { display:grid; grid-template-columns:repeat(auto-fit, minmax(260px,1fr)); gap:14px; margin-top:20px; }
+  .case { background:rgba(255,255,255,0.02); border:1px solid var(--border); border-radius:10px; padding:16px 18px; font-size:13.5px; color:var(--muted); }
+  .case b { color:var(--text); display:block; margin-bottom:4px; font-size:14px; }
+
+  /* SKILLS */
+  .skills-grid { display:flex; flex-wrap:wrap; gap:10px; }
+  .skill { padding:9px 16px; background:var(--panel); border:1px solid var(--border); border-radius:8px; font-size:13.5px; }
+
+  /* SECONDARY PROJECTS */
+  .mini-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(280px,1fr)); gap:18px; }
+  .mini { background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:22px; text-decoration:none; color:var(--text); display:block; transition:.15s; }
+  .mini:hover { border-color:var(--purple-glow); transform:translateY(-2px); }
+  .mini .kicker-mini { font-family:'Courier New',monospace; font-size:10.5px; color:var(--gold); text-transform:uppercase; letter-spacing:.08em; margin-bottom:8px; }
+  .mini h4 { font-size:16px; margin-bottom:8px; }
+  .mini p { color:var(--muted); font-size:13px; }
+
+  footer { padding:48px 0 60px; text-align:center; }
+  footer .links { display:flex; gap:24px; justify-content:center; margin-bottom:18px; flex-wrap:wrap; }
+  footer .links a { margin: 0 12px; }
+  footer a { color:var(--muted); text-decoration:none; font-size:14px; }
+  footer a:hover { color:var(--gold); }
+  footer .fine { color:#4a5170; font-size:12px; font-family:'Courier New',monospace; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="badge"><span class="dot"></span>Disponível para novos projetos</div>
+    <h1>Reinaldo Piveta<br>Arquiteto de Dados & <span>Governança de Agentes de IA</span></h1>
+    <p class="lede">Especialista em Inteligência Preditiva e Machine Learning (XGBoost, LightGBM, CUDA) — e criador de uma disciplina real de governança para trabalhar com agentes de IA de execução, testada em produção, não em teoria.</p>
+    <div class="cta-row">
+      <a class="btn btn-primary" href="https://github.com/Piveta-Data-Tech/governanca-de-agentes-ia" target="_blank">Ver o framework no GitHub</a>
+      <a class="btn btn-outline" href="https://www.linkedin.com/in/reinaldopiveta1976" target="_blank">LinkedIn</a>
+    </div>
+  </div>
+</header>
+
+<section id="framework">
+  <div class="wrap">
+    <div class="kicker">Projeto em destaque</div>
+    <h2>Governança de Agentes de IA — 7 casos reais</h2>
+    <p class="lead-text">Um repositório aberto com incidentes reais, documentados no momento em que aconteceram — não teoria, casos de verdade de meses trabalhando com agente de IA com acesso real a arquivo, banco de dados e comandos de sistema.</p>
+
+    <div class="project">
+      <h3>Do incidente à regra: como um projeto pessoal desenvolveu disciplina real</h3>
+      <p>Ticket sequencial, checkpoint de quatro atos, protocolo de autorização item a item, auditoria independente — mecanismos nascidos de erro real, não de melhor prática copiada. Testado ao longo de mais de 350 tickets num projeto de dados em produção.</p>
+      <div class="tag-row">
+        <span class="tag">Claude Code</span>
+        <span class="tag">PostgreSQL + pgvector</span>
+        <span class="tag">Docker / WSL2</span>
+        <span class="tag">Ollama (LLM local)</span>
+        <span class="tag">Governança de IA</span>
+      </div>
+      <a class="link" href="https://github.com/Piveta-Data-Tech/governanca-de-agentes-ia" target="_blank">github.com/Piveta-Data-Tech/governanca-de-agentes-ia →</a>
+
+      <div class="case-list">
+        <div class="case"><b>O agente que tentou editar sem pedir</b>Modo autônomo, configuração padrão nunca revisada — a dor nº1 de quem usa agente de IA hoje.</div>
+        <div class="case"><b>O teste verde que escondia vazio</b>100% dos testes passando, tabela de destino com zero linhas.</div>
+        <div class="case"><b>Trabalho real sem nenhum registro</b>8 tickets de código real, zero checkpoint — o mesmo padrão que afeta a maioria das empresas usando IA hoje.</div>
+        <div class="case"><b>O comando que derrubou a própria sessão</b>Um shutdown que matou o próprio agente que o executava — e o que isso ensina sobre testar de verdade.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="skills">
+  <div class="wrap">
+    <div class="kicker">Ferramentas & domínio técnico</div>
+    <h2>Stack</h2>
+    <div class="skills-grid">
+      <span class="skill">Python</span>
+      <span class="skill">PostgreSQL</span>
+      <span class="skill">XGBoost</span>
+      <span class="skill">LightGBM</span>
+      <span class="skill">CUDA</span>
+      <span class="skill">Docker</span>
+      <span class="skill">WSL2</span>
+      <span class="skill">Ollama / LLM local</span>
+      <span class="skill">Claude Code</span>
+      <span class="skill">ETL / Engenharia de Dados</span>
+      <span class="skill">pgvector / RAG</span>
+      <span class="skill">Grafana</span>
+    </div>
+  </div>
+</section>
+
+<section id="mais">
+  <div class="wrap">
+    <div class="kicker">Outros trabalhos</div>
+    <h2>Mais projetos</h2>
+    <div class="mini-grid">
+      <a class="mini" href="mapa.html">
+        <div class="kicker-mini">Documentação viva</div>
+        <h4>Mapa da jornada VaticinAI/Atevi16</h4>
+        <p>Linha do tempo interativa de um projeto real de IA local, da Fase 1 à Fase 4 — módulos, auditorias e os incidentes que viraram regra.</p>
+      </a>
+      <div class="mini">
+        <div class="kicker-mini">Educação infantil</div>
+        <h4>Pequenos Criadores do Código</h4>
+        <p>Série educativa ilustrada ensinando lógica de programação pra crianças — 30 episódios, do "o que é programar" à inteligência artificial.</p>
+      </div>
+      <a class="mini" href="https://github.com/Piveta-Data-Tech" target="_blank">
+        <div class="kicker-mini">GitHub</div>
+        <h4>Piveta-Data-Tech</h4>
+        <p>Repositórios públicos, incluindo o framework de governança e outros projetos de infraestrutura e predição.</p>
+      </a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="links">
+      <a href="https://www.linkedin.com/in/reinaldopiveta1976" target="_blank">LinkedIn</a>
+      <a href="https://github.com/Piveta-Data-Tech" target="_blank">GitHub</a>
+    </div>
+    <div class="fine">São Bernardo do Campo, SP · Brasil</div>
+  </div>
+</footer>
+
+</body>
+</html>
